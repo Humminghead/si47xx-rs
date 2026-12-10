@@ -223,6 +223,13 @@ pub enum ReceiverError<E> {
     CtsTimeout,
 }
 
+// Section 5.1.1 (Command 0x01. POWER_UP) on page 14 of AN332:
+//
+// "Note: Delay at least 500 ms between powerup command and 
+// first tune command to wait for the oscillator to stabilize
+// if XOSCEN is set and crystal is used as the RCLK."
+pub const POWER_UP_DELAY_MS: usize = 500;
+
 /// The ERR bit (and optional interrupt) is set if an invalid argument is sent.
 pub fn is_bus_error(status: u8) -> bool {
     status & ReceiverStatus::ERR.bits() != 0
