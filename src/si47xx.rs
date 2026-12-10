@@ -225,7 +225,7 @@ pub enum ReceiverError<E> {
 
 // Section 5.1.1 (Command 0x01. POWER_UP) on page 14 of AN332:
 //
-// "Note: Delay at least 500 ms between powerup command and 
+// "Note: Delay at least 500 ms between powerup command and
 // first tune command to wait for the oscillator to stabilize
 // if XOSCEN is set and crystal is used as the RCLK."
 pub const POWER_UP_DELAY_MS: usize = 500;
@@ -293,6 +293,24 @@ where
 {
     pub fn new(bus: I2C, address: u8) -> Self {
         Self { bus, address }
+    }
+
+    /// According to AN332 (page 20, Command 0x14. GET_INT_STATUS):
+    ///
+    /// "This command may only be set when in powerup mode."
+    /// While the Si47xx is still booting from POWER_UP (CTS == 0), it is not in
+    /// powerup mode yet—sending a new command byte (0x14) before CTS goes high
+    /// violates the Si47xx command protocol and can cause ERR (0x40) or
+    /// lock up the command parser.
+    /// This function intended for read the status byte directly with a plain
+    /// I2C read (without writing 0x14 first) until CTS (0x80) is 1.
+    pub async fn read_status(&mut self) -> Result<ReceiverStatus, ReceiverError<E>> {
+        let mut buf: [u8; 1] = [0u8; 1];
+        self.bus
+            .read(self.address, &mut buf)
+            .map_err(ReceiverError::I2c)?;
+
+        Ok(ReceiverStatus::from_bits(buf[0]).unwrap_or(ReceiverStatus::empty()))
     }
 
     /// Writes `cmd` + up to 7 arguments, then reads `N` response bytes.
@@ -464,9 +482,9 @@ where
     /// Selects frequency spacing for FM seek.
     ///
     /// AN332 (REV 1.0); page 101
-    /// There are only 3 valid values: 5, 10, and 20. The CTS bit (and optional interrupt) is set when it 
+    /// There are only 3 valid values: 5, 10, and 20. The CTS bit (and optional interrupt) is set when it
     /// is safe to send the next command. This property may only be set or read when in powerup mode.
-    /// 
+    ///
     /// The default is 100 kHz.    
     pub async fn fm_seek_freq_spacing(
         &mut self,
