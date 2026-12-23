@@ -4,5 +4,5 @@
 mod bitflags;
 
 pub mod rds;
+pub mod response;
 pub mod si47xx;
-
