@@ -240,6 +240,21 @@ pub fn is_bus_cts(status: u8) -> bool {
     status & ReceiverStatus::CTS.bits() == ReceiverStatus::CTS.bits()
 }
 
+/// Radio data system interrupt has been triggered
+pub fn is_bus_rds(status: u8) -> bool {
+    status & ReceiverStatus::RDSINT.bits() == ReceiverStatus::RDSINT.bits()
+}
+
+/// Received Signal Quality measurement has been triggered.
+pub fn is_bus_rsq(status: u8) -> bool {
+    status & ReceiverStatus::RSQINT.bits() == ReceiverStatus::RSQINT.bits()
+}
+
+/// Tune complete has been triggered
+pub fn is_bus_stc(status: u8) -> bool {
+    status & ReceiverStatus::STCINT.bits() == ReceiverStatus::STCINT.bits()
+}
+
 #[cfg_attr(feature = "defmt", derive(Format))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RevisionResponse {
@@ -448,6 +463,8 @@ where
     }
 
     /// Returns the status of FM_TUNE_FREQ or FM_SEEK_START commands.
+    ///
+    /// INTACK - If set, clears the seek/tune complete interrupt status indicator.
     ///
     /// AN332 (REV 1.0); page 73
     /// Response bytes:
