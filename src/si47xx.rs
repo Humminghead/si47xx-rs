@@ -232,27 +232,27 @@ pub const POWER_UP_DELAY_MS: usize = 500;
 
 /// The ERR bit (and optional interrupt) is set if an invalid argument is sent.
 pub fn is_bus_error(status: u8) -> bool {
-    status & ReceiverStatus::ERR.bits() != 0
+    (status & ReceiverStatus::ERR.bits()) != 0
 }
 
 /// The CTS bit (and optional interrupt) is set when it is safe to send the next command
 pub fn is_bus_cts(status: u8) -> bool {
-    status & ReceiverStatus::CTS.bits() == ReceiverStatus::CTS.bits()
+    (status & ReceiverStatus::CTS.bits()) == ReceiverStatus::CTS.bits()
 }
 
 /// Radio data system interrupt has been triggered
 pub fn is_bus_rds(status: u8) -> bool {
-    status & ReceiverStatus::RDSINT.bits() == ReceiverStatus::RDSINT.bits()
+    (status & ReceiverStatus::RDSINT.bits()) == ReceiverStatus::RDSINT.bits()
 }
 
 /// Received Signal Quality measurement has been triggered.
 pub fn is_bus_rsq(status: u8) -> bool {
-    status & ReceiverStatus::RSQINT.bits() == ReceiverStatus::RSQINT.bits()
+    (status & ReceiverStatus::RSQINT.bits()) == ReceiverStatus::RSQINT.bits()
 }
 
 /// Tune complete has been triggered
 pub fn is_bus_stc(status: u8) -> bool {
-    status & ReceiverStatus::STCINT.bits() == ReceiverStatus::STCINT.bits()
+    (status & ReceiverStatus::STCINT.bits()) == ReceiverStatus::STCINT.bits()
 }
 
 #[cfg_attr(feature = "defmt", derive(Format))]
