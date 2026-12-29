@@ -482,6 +482,9 @@ where
     /// Response bytes:
     ///   [0] STATUS, [1] INT flags, [2] SMUTE/AFCRL/VALID, [3] PILOT/STBLEND,
     ///   [4] RSSI, [5] SNR, [6] MULT, [7] FREQOFF
+    /// 
+    /// The command clears the RSQINT, BLENDINT, SNRHINT, SNRLINT, RSSIHINT, RSSILINT, MULTHINT, and
+    /// MULTLINT interrupt bits when INTACK bit of ARG1 is set.
     pub async fn fm_rsq_status(&mut self, intack: bool) -> Result<[u8; 8], ReceiverError<E>> {
         let arg1 = if intack { 0x01 } else { 0x00 };
         self.send_command::<8>(Command::FmRsqStatus as u8, [arg1].as_slice())
